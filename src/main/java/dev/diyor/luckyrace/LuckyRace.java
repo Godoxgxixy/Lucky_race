@@ -63,6 +63,7 @@ public class LuckyRace implements ModInitializer {
 						.then(Commands.literal("stop").executes(c -> run(() -> GAME.stop(c.getSource().getPlayerOrException()))))));
 
 		ServerLifecycleEvents.SERVER_STARTED.register(GAME::serverStarted);
+		ServerLifecycleEvents.SERVER_STARTED.register(SelfTest::run);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> GAME.serverStopping());
 		ServerTickEvents.END_SERVER_TICK.register(server -> GAME.tick());
 
