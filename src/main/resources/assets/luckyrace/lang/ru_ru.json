@@ -1,0 +1,16 @@
+{
+  "item.luckyrace.hook": "Крюк-кошка",
+  "item.luckyrace.chicken_cannon": "Куриная пушка",
+  "item.luckyrace.rewind_clock": "Часы отката",
+  "item.luckyrace.rocket_pack": "Ракета в рюкзаке",
+  "item.luckyrace.pocket_bridge": "Мост в кармане",
+  "item.luckyrace.cloud_jar": "Банка с тучей",
+  "item.luckyrace.thunder_hammer": "Молот грома",
+  "item.luckyrace.casino_sword": "Меч-казино",
+  "item.luckyrace.vampire_scythe": "Коса вампира",
+  "item.luckyrace.frost_staff": "Ледяной посох",
+  "item.luckyrace.thief_glove": "Перчатка вора",
+  "block.luckyrace.lucky_block": "Блок удачи",
+  "block.luckyrace.lucky_block_red": "Красный блок удачи",
+  "block.luckyrace.lucky_block_blue": "Синий блок удачи"
+}

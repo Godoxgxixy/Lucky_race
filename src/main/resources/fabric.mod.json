@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "luckyrace",
+  "version": "${version}",
+  "name": "Lucky Race",
+  "description": "Лаки-гонка: дорожки с блоками удачи и битва на финише. 1-4 игрока.",
+  "authors": ["Diyor"],
+  "license": "MIT",
+  "icon": "assets/luckyrace/icon.png",
+  "environment": "*",
+  "entrypoints": { "main": ["dev.diyor.luckyrace.LuckyRace"] },
+  "depends": { "fabricloader": ">=0.19.5", "minecraft": "~26.3", "java": ">=25", "fabric-api": "*" }
+}

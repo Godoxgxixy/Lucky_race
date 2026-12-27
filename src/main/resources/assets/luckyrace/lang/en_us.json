@@ -1,0 +1,16 @@
+{
+  "item.luckyrace.hook": "Grappling Hook",
+  "item.luckyrace.chicken_cannon": "Chicken Cannon",
+  "item.luckyrace.rewind_clock": "Rewind Clock",
+  "item.luckyrace.rocket_pack": "Backpack Rocket",
+  "item.luckyrace.pocket_bridge": "Pocket Bridge",
+  "item.luckyrace.cloud_jar": "Cloud Jar",
+  "item.luckyrace.thunder_hammer": "Thunder Hammer",
+  "item.luckyrace.casino_sword": "Casino Sword",
+  "item.luckyrace.vampire_scythe": "Vampire Scythe",
+  "item.luckyrace.frost_staff": "Frost Staff",
+  "item.luckyrace.thief_glove": "Thief Glove",
+  "block.luckyrace.lucky_block": "Lucky Block",
+  "block.luckyrace.lucky_block_red": "Red Lucky Block",
+  "block.luckyrace.lucky_block_blue": "Blue Lucky Block"
+}
