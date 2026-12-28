@@ -44,6 +44,8 @@ final class Game {
 	private final Map<UUID, Racer> racers = new LinkedHashMap<>();
 	private final List<Later> tasks = new ArrayList<>();
 	private final List<Temp> temps = new ArrayList<>();
+	/** Всё, что появилось на трассе: предметы, мобы, снаряды. После игры исчезает. */
+	private final List<Entity> spawned = new ArrayList<>();
 
 	private MinecraftServer server;
 	private Saves saves;
@@ -87,6 +89,12 @@ final class Game {
 			new Track(started.overworld(), old[0], old[1], old[2]).clear();
 			saves.deleteArena();
 		}
+	}
+
+	void entityAppeared(Entity entity) {
+		if (track != null && !(entity instanceof Player) && entity.level() == track.level && entity.getY() > Track.Y - 30
+				&& entity.getX() > track.minX() - 40 && entity.getX() < track.maxX() + 40
+				&& entity.getZ() > track.minZ() - 40 && entity.getZ() < track.maxZ() + 40) spawned.add(entity);
 	}
 
 	void serverStopping() {
@@ -514,8 +522,8 @@ final class Game {
 			ServerPlayer p = player(r);
 			if (p != null) saves.restore(p, cmd);
 		}
-		// Второй раз убирает то, что выпало из убитых мобов.
-		for (int i = 0; i < 2; i++) killEntities(Track.Y - 60, 80);
+		for (Entity entity : List.copyOf(spawned)) entity.discard();
+		spawned.clear();
 		track.clear();
 		saves.deleteArena();
 		track = null;
@@ -524,12 +532,8 @@ final class Game {
 
 	/** Вещи и мобы, упавшие с трассы, не должны попасть в обычный мир. */
 	private void killBelow() {
-		killEntities(Track.Y - 45, 40);
-	}
-
-	private void killEntities(int y, int height) {
-		cmd.run("execute in minecraft:overworld run kill @e[type=!player,x=%d,y=%d,z=%d,dx=%d,dy=%d,dz=%d]",
-				track.minX(), y, track.minZ(), track.maxX() - track.minX(), height, track.maxZ() - track.minZ());
+		for (Entity entity : List.copyOf(spawned)) if (!entity.isRemoved() && entity.getY() < Track.Y - 6) entity.discard();
+		spawned.removeIf(Entity::isRemoved);
 	}
 
 	// ---------- События ----------

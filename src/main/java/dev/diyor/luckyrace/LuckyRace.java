@@ -4,6 +4,7 @@ import com.mojang.brigadier.Command;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
@@ -74,6 +75,7 @@ public class LuckyRace implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STARTED.register(GAME::serverStarted);
 		ServerLifecycleEvents.SERVER_STARTED.register(SelfTest::begin);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> GAME.serverStopping());
+		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> GAME.entityAppeared(entity));
 		ServerTickEvents.END_SERVER_TICK.register(server -> GAME.tick());
 
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> GAME.playerJoined(handler.player));
