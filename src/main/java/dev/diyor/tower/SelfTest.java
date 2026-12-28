@@ -257,7 +257,7 @@ final class SelfTest {
 
 	private static void leftovers() {
 		Map<String, Integer> left = new TreeMap<>();
-		for (var e : server.overworld().getAllEntities()) if (!(e instanceof ServerPlayer) && e.getY() > 170) left.merge(e.getType().toString(), 1, Integer::sum);
+		for (var e : server.overworld().getAllEntities()) if (!(e instanceof ServerPlayer) && e.getY() >= Tower.BASE) left.merge(e.getType().toString(), 1, Integer::sum);
 		check(left.isEmpty(), "no leftovers " + left);
 	}
 
