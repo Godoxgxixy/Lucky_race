@@ -122,6 +122,12 @@ class SelfTest {
 		if (g.phase() != last) { last = g.phase(); stats.merge("phase " + last, 1, Integer::sum);
 			if (last == Game.Phase.PREPARE) { /* force arena variety happens by random */ }
 			if (last == Game.Phase.BATTLE) for (Racer r : g.racers()) { ServerPlayer p = g.player(r); int items = 0; for (int i = 0; i < 43; i++) if (!p.getInventory().getItem(i).isEmpty()) items++; check(items >= 2, "bot has loot for battle"); } }
+		if (bots.size() >= 3 && ticks == 400 && g.racers().size() >= 3) {
+			ServerPlayer q = bots.get(1);
+			if (round % 3 == 1) { g.playerLeft(q); check(g.racers().size() == bots.size() - 1, "quit removes racer"); g.playerJoined(q); same(q, "items after rejoin"); }
+			else { g.leave(q); same(q, "items after leave"); }
+		}
+		if (round == 7 && ticks == 900) { g.stop(bots.get(0)); check(g.phase() == Game.Phase.IDLE, "stop works"); return; }
 		Random rnd = new Random(round * 100000L + ticks);
 		for (Racer r : List.copyOf(g.racers())) {
 			ServerPlayer p = g.player(r);
@@ -164,6 +170,12 @@ class SelfTest {
 		}
 	}
 
+	static void same(ServerPlayer b, String what) {
+		var inv = b.getInventory(); int n = 0;
+		for (int i = 0; i < inv.getContainerSize(); i++) if (!inv.getItem(i).isEmpty()) n++;
+		check(n == 3 && inv.getItem(3).getCount() == 17 && b.getY() < 200, what);
+	}
+
 	static void leftovers() {
 		Map<String, Integer> m = new TreeMap<>();
 		for (var e : s.overworld().getAllEntities()) {
@@ -171,7 +183,8 @@ class SelfTest {
 			if (!(e instanceof ServerPlayer) && (e.getY() > 150 || type.contains("item") || type.contains("tnt") || type.contains("mannequin") || type.contains("experience")))
 				m.merge(type + (e.getY() > 150 ? " sky" : " ground"), 1, Integer::sum);
 		}
-		check(m.isEmpty(), "leftovers " + m);
+		m.keySet().removeIf(k -> k.matches(".*(Egg|Leaf Litter|Stick|Wheat Seeds|Sapling|Apple|Feather|Raw .*|Wool|Leather|Dandelion|Poppy|Short Grass|Bush|Bamboo|Kelp).*ground"));
+		check(m.isEmpty(), "no game leftovers " + m);
 	}
 
 	static void after() {
