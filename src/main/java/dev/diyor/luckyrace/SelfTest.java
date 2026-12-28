@@ -24,7 +24,7 @@ class SelfTest {
 	static int round = -1, ticks, wait;
 	static Game g = LuckyRace.GAME;
 	static Game.Phase last = Game.Phase.IDLE;
-	static final int ROUNDS = 15;
+	static final int ROUNDS = 24;
 	static Map<String, Integer> stats = new TreeMap<>();
 	static void check(boolean ok, String what) { if (!ok) bad++; if (!ok || seen.add(what)) System.out.println("SELFTEST " + (ok ? "ok   " : "FAIL ") + what); }
 	static void fail(Throwable t) { bad++; System.out.println("SELFTEST FAIL exception " + t); int n = 0; for (var e : t.getStackTrace()) if (n++ < 14) System.out.println("SELFTEST   at " + e); }
@@ -97,7 +97,7 @@ class SelfTest {
 		if (g.phase() == Game.Phase.IDLE) {
 			if (last != Game.Phase.IDLE) after();
 			last = Game.Phase.IDLE;
-			if (wait-- > 0) return;
+			if (wait-- > 0) { if (wait == 2) leftovers(); return; }
 			if (++round >= ROUNDS) { done(); return; }
 			for (var b : List.copyOf(s.getPlayerList().getPlayers())) s.getPlayerList().remove(b);
 			bots.clear();
@@ -164,6 +164,16 @@ class SelfTest {
 		}
 	}
 
+	static void leftovers() {
+		Map<String, Integer> m = new TreeMap<>();
+		for (var e : s.overworld().getAllEntities()) {
+			String type = e.getType().toString();
+			if (!(e instanceof ServerPlayer) && (e.getY() > 150 || type.contains("item") || type.contains("tnt") || type.contains("mannequin") || type.contains("experience")))
+				m.merge(type + (e.getY() > 150 ? " sky" : " ground"), 1, Integer::sum);
+		}
+		check(m.isEmpty(), "leftovers " + m);
+	}
+
 	static void after() {
 		stats.merge("games", 1, Integer::sum);
 		for (ServerPlayer b : bots) {
@@ -178,8 +188,6 @@ class SelfTest {
 		}
 		Track t = new Track(s.overworld(), bots.get(0).blockPosition().getX(), bots.get(0).blockPosition().getZ(), 4);
 		check(t.isFree(), "sky clean after game");
-		int left = 0; for (var e : s.overworld().getAllEntities()) if (!(e instanceof ServerPlayer) && e.getY() > 150) left++;
-		check(left == 0, "no leftover entities " + left);
-		wait = 5;
+		wait = 45;
 	}
 }
