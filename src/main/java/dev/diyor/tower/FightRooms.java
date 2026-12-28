@@ -199,7 +199,7 @@ final class FightRooms {
 			if (t == 30) {
 				double hp = 70 * (0.6 + 0.4 * run.heroes.size());
 				String type = random.nextBoolean() ? "wither_skeleton" : "vindicator";
-				elite = run.mob(type, run.at(0, 1, 4), hp, 6, 0.3, "{id:\"minecraft:scale\",base:1.5d},{id:\"minecraft:knockback_resistance\",base:0.7d}],"
+				elite = run.mob(type, run.at(0, 1, 4), hp, 1, 0.3, "{id:\"minecraft:scale\",base:1.5d},{id:\"minecraft:knockback_resistance\",base:0.7d}],"
 						+ "CustomName:\"Элитный страж\",CustomNameVisible:1b,equipment:{mainhand:{id:\"minecraft:diamond_axe\",count:1}}");
 			}
 			if (elite == null) return;

@@ -266,7 +266,7 @@ final class Run {
 		return living;
 	}
 
-	/** Обычный враг, подходящий по этажу. */
+	/** Обычный враг, подходящий по этажу. Урон оружия в руках прибавляется к указанному. */
 	LivingEntity wave(Random random, Vec3 at) {
 		int tier = floor / 3;
 		return switch (random.nextInt(tier == 0 ? 4 : tier == 1 ? 6 : 7)) {
@@ -275,8 +275,8 @@ final class Run {
 			case 2 -> mob("spider", at, 14, 3, 0.32, "");
 			case 3 -> mob("husk", at, 20, 4, 0.24, "");
 			case 4 -> mob("stray", at, 17, 3, 0.26, "equipment:{mainhand:{id:\"minecraft:bow\",count:1}}");
-			case 5 -> mob("vindicator", at, 20, 5, 0.34, "equipment:{mainhand:{id:\"minecraft:iron_axe\",count:1}}");
-			default -> mob("wither_skeleton", at, 24, 5, 0.27, "equipment:{mainhand:{id:\"minecraft:stone_sword\",count:1}}");
+			case 5 -> mob("vindicator", at, 20, 1, 0.33, "equipment:{mainhand:{id:\"minecraft:iron_axe\",count:1}}");
+			default -> mob("wither_skeleton", at, 24, 2, 0.27, "equipment:{mainhand:{id:\"minecraft:stone_sword\",count:1}}");
 		};
 	}
 
@@ -359,7 +359,18 @@ final class Run {
 		}
 	}
 
-	int plateCount() { return plates.size(); }
+	/** Место без красных меток подальше от врага: так играет внимательный бот. */
+	Vec3 safeSpot(Random random, Vec3 enemy) {
+		Vec3 best = at(0, 1, -8);
+		for (int i = 0; i < 40; i++) {
+			Vec3 v = at(random.nextInt(17) - 8, 1, random.nextInt(17) - 8);
+			if (!tower.level.getBlockState(BlockPos.containing(v.x, v.y, v.z)).isAir()) continue;
+			boolean safe = v.distanceTo(enemy) > 5;
+			for (Plate p : plates) if (Math.abs(v.x - p.at.x) < p.radius + 0.4 && Math.abs(v.z - p.at.z) < p.radius + 0.4) safe = false;
+			if (safe) return v;
+		}
+		return best;
+	}
 
 	String time() {
 		return Game.time((stage == Stage.WON || stage == Stage.LOST ? finishedAt : game.now()) - game.startedAt());

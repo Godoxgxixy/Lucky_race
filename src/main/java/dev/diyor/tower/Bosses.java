@@ -69,7 +69,9 @@ final class Bosses {
 		}
 
 		@Override void demo(Hero h) {
-			if (body != null && body.isAlive()) run.game.botHit(h, body, 16);
+			if (body == null || !body.isAlive()) return;
+			run.game.botMove(h, run.safeSpot(random, body.position()));
+			run.game.botHit(h, body, 16);
 		}
 	}
 
@@ -140,7 +142,7 @@ final class Bosses {
 		}
 
 		@Override LivingEntity summon(double players) {
-			return run.mob("wither_skeleton", run.at(0, 1, 4), 300 * players, 8, 0.29,
+			return run.mob("wither_skeleton", run.at(0, 1, 4), 230 * players, 3, 0.29,
 					"{id:\"minecraft:scale\",base:1.8d},{id:\"minecraft:knockback_resistance\",base:1.0d}],CustomName:\"Хозяин башни\","
 					+ "equipment:{mainhand:{id:\"minecraft:netherite_sword\",count:1},head:{id:\"minecraft:golden_helmet\",count:1},chest:{id:\"minecraft:netherite_chestplate\",count:1}}");
 		}

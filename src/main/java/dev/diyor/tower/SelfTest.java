@@ -164,6 +164,11 @@ final class SelfTest {
 			return;
 		}
 		ticks++;
+		if (ticks > 60000) {
+			check(false, "run too long " + state());
+			GAME.finish();
+			return;
+		}
 		Random random = new Random(round * 1000003L + ticks);
 		if (round == 5 && ticks == 700) {
 			ServerPlayer q = BOTS.get(1);
