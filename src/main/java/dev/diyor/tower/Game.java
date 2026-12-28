@@ -47,6 +47,7 @@ final class Game {
 	private int now;
 	private int startedAt;
 	private int endAt = -1;
+	private int idle;
 	private boolean ownDamage;
 
 	Saves saves;
@@ -365,12 +366,17 @@ final class Game {
 		tower.clear();
 		saves.deleteArena();
 		tower = null;
+		idle = 0;
 	}
 
 	// ---------- Тик ----------
 
 	void tick() {
-		if (!active()) return;
+		if (!active()) {
+			// Подбираем то, что могло остаться в выгруженных чанках или после вылета сервера.
+			if (++idle % 400 == 20) cmd.run("kill @e[tag=trialtower]");
+			return;
+		}
 		now++;
 		List<Later> due = new ArrayList<>();
 		for (Iterator<Later> it = tasks.iterator(); it.hasNext();) {
@@ -809,7 +815,7 @@ final class Game {
 		UUID id = UUID.randomUUID();
 		long a = id.getMostSignificantBits();
 		long b = id.getLeastSignificantBits();
-		cmd.run(String.format(Locale.ROOT, "execute in minecraft:overworld run summon minecraft:%s %.3f %.3f %.3f {UUID:[I;%d,%d,%d,%d],",
+		cmd.run(String.format(Locale.ROOT, "execute in minecraft:overworld run summon minecraft:%s %.3f %.3f %.3f {Tags:[\"trialtower\"],UUID:[I;%d,%d,%d,%d],",
 				type, at.x, at.y, at.z, (int) (a >> 32), (int) a, (int) (b >> 32), (int) b) + nbt + "}");
 		return tower.level.getEntity(id);
 	}

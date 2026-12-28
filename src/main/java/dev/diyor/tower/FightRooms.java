@@ -102,11 +102,11 @@ final class FightRooms {
 				for (LivingEntity m : List.copyOf(run.mobs())) m.discard();
 				run.game.boom(c);
 				for (Hero h : run.playing()) {
-					run.game.cmd.title(h.name, "red", "Кристалл разбит!", "Половина прогресса сохранилась");
+					run.game.cmd.title(h.name, "red", "Кристалл разбит!", "Время откатилось на 10 секунд");
 					run.game.hurt(h, 8);
 				}
 				health = 100;
-				t = t / 400 * 200;
+				t = Math.max(0, t - 200);
 			} else if (t >= TIME) {
 				done = true;
 			}
