@@ -167,7 +167,7 @@ class SelfTest {
 	static void leftovers() {
 		Map<String, Integer> m = new TreeMap<>();
 		for (var e : s.overworld().getAllEntities()) {
-			String type = e.getType().toString();
+			String type = e.getType().toString() + " " + e.getName().getString();
 			if (!(e instanceof ServerPlayer) && (e.getY() > 150 || type.contains("item") || type.contains("tnt") || type.contains("mannequin") || type.contains("experience")))
 				m.merge(type + (e.getY() > 150 ? " sky" : " ground"), 1, Integer::sum);
 		}
