@@ -66,6 +66,7 @@ final class Track {
 	}
 
 	static BlockState state(String name) {
+		SelfTest.block(name);
 		return BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(name)).defaultBlockState();
 	}
 

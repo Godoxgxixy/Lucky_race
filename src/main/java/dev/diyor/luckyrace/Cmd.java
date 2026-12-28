@@ -16,6 +16,7 @@ final class Cmd {
 
 	void run(String format, Object... args) {
 		String command = args.length == 0 ? format : String.format(Locale.ROOT, format, args);
+		SelfTest.commandRun(server, command);
 		server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), command);
 	}
 

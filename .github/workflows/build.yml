@@ -12,7 +12,9 @@ jobs:
           distribution: temurin
           java-version: '25'
       - run: chmod +x gradlew && ./gradlew build --stacktrace
-      - uses: actions/upload-artifact@v4
-        with:
-          name: lucky-race-mod
-          path: build/libs/
+      - run: |
+          mkdir -p run && echo eula=true > run/eula.txt && printf 'online-mode=false\nmax-tick-time=-1\nspawn-monsters=false\n' > run/server.properties
+          timeout 420 ./gradlew runServer > out.txt 2>&1 || true
+          grep -E 'SELFTEST|ERROR|Exception|at dev.diyor' out.txt | grep -v 'ok   ' | cut -c1-600 | awk '{k=$0; sub(/^[^ ]* /,"",k)} !s[k]++' | head -150
+          grep 'SELFTEST ok' out.txt | wc -l; tail -5 out.txt
+          grep -q 'SELFTEST DONE bad=0' out.txt
