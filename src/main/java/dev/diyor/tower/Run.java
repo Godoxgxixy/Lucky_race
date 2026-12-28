@@ -153,7 +153,7 @@ final class Run {
 		RoomType type = plan.get(floor);
 		Random random = new Random(seed * 31 + floor);
 		curse = null;
-		if (floor >= 3 && !type.boss) {
+		if (floor >= game.difficulty.cursesFrom() && !type.boss) {
 			List<Curse> options = new ArrayList<>(Arrays.asList(Curse.values()));
 			options.removeIf(c -> c.combat && !type.combat);
 			curse = options.get(random.nextInt(options.size()));
@@ -251,7 +251,7 @@ final class Run {
 
 	/** Создаёт врага с учётом сложности, числа игроков и проклятия. */
 	LivingEntity mob(String type, Vec3 at, double health, double damage, double speed, String extra) {
-		double hp = health * game.difficulty.health * (1 + 0.07 * floor) * (curse == Curse.TOUGH ? 1.4 : 1);
+		double hp = health * game.difficulty.health * (1 + 0.045 * floor) * (curse == Curse.TOUGH ? 1.4 : 1);
 		double hit = damage * game.difficulty.damage;
 		double run = speed * (curse == Curse.FAST ? 1.25 : 1);
 		String nbt = String.format(java.util.Locale.ROOT, "Health:%.1ff,PersistenceRequired:1b,CanPickUpLoot:0b,DeathLootTable:\"minecraft:empty\","

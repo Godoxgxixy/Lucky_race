@@ -28,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Автотест: боты проходят башню на настоящем сервере. Включается только с -Dtrialtower.selftest=true. */
 final class SelfTest {
-	private static final int ROUNDS = 14;
+	private static final int ROUNDS = 16;
 	private static final Game GAME = TowerMod.GAME;
 	private static final Set<String> SEEN = new TreeSet<>();
 	private static final Map<String, Integer> STATS = new TreeMap<>();
@@ -143,7 +143,7 @@ final class SelfTest {
 			BOTS.add(p);
 			GAME.join(p);
 		}
-		GAME.setDifficulty(BOTS.get(0), Difficulty.values()[round % 3]);
+		GAME.setDifficulty(BOTS.get(0), Difficulty.values()[round / 2 % 4]);
 		GAME.start(BOTS.get(0), round % 2 == 0 ? Game.Mode.COOP : Game.Mode.RACE, round * 7919L);
 		check(GAME.active(), "run starts");
 		ticks = 0;

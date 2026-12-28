@@ -53,7 +53,7 @@ final class PuzzleRooms {
 				for (int step : new int[] {-5, -2, 1, 3, 5}) {
 					int px = step * dir;
 					y = Math.max(3, Math.min(6, y + random.nextInt(3) - 1));
-					stone(px, y, clamp(z + random.nextInt(3) - 1), random.nextInt(3) == 0);
+					stone(px, y, clamp(z + random.nextInt(3) - 1), random.nextInt(6 - 2 * run.game.difficulty.level) == 0);
 				}
 				y = Math.max(3, Math.min(6, y));
 				boolean last = row == rows.length - 1;
@@ -75,6 +75,11 @@ final class PuzzleRooms {
 		private void stone(int x, int y, int z, boolean crumbles) {
 			run.set(x, y, z, crumbles ? "sandstone" : run.style()[2].equals("magma_block") ? "gold_block" : run.style()[2]);
 			if (crumbles) weak.add(run.pos(x, y, z));
+			// На изи и обычной опоры шире, чтобы было куда приземлиться.
+			if (run.game.difficulty.level == 0) for (int dz : new int[] {-1, 1}) if (Math.abs(z + dz) <= 10) {
+				run.set(x, y, z + dz, crumbles ? "sandstone" : run.style()[2].equals("magma_block") ? "gold_block" : run.style()[2]);
+				if (crumbles) weak.add(run.pos(x, y, z + dz));
+			}
 			path.add(new int[] {x, y, z, 0});
 		}
 
@@ -83,7 +88,7 @@ final class PuzzleRooms {
 				Vec3 at = run.local(run.game.player(h));
 				if (at.y < 2.1) {
 					int c = checkpoint.getOrDefault(h, -1);
-					run.fell(h, 5);
+					run.fell(h, 3);
 					if (c >= 0 && h.playing()) {
 						int[] p = pads.get(c);
 						Vec3 v = run.at(p[0], p[1] + 1, p[2]);
@@ -103,7 +108,7 @@ final class PuzzleRooms {
 				if (Math.abs(at.x - end[0]) < 1.6 && Math.abs(at.z - end[2]) < 1.6 && at.y > end[1] && arrived.add(h))
 					run.game.cmd.sound(h.name, "entity.player.levelup", 1);
 				BlockPos under = run.game.player(h).blockPosition().below();
-				if (weak.contains(under) && !crumbling.containsKey(under) && !returning.containsKey(under)) crumbling.put(under, t + 14);
+				if (weak.contains(under) && !crumbling.containsKey(under) && !returning.containsKey(under)) crumbling.put(under, t + 26 - 5 * run.game.difficulty.level);
 			}
 			for (BlockPos p : List.copyOf(crumbling.keySet())) if (t >= crumbling.get(p)) {
 				crumbling.remove(p);
@@ -172,7 +177,7 @@ final class PuzzleRooms {
 			List<int[]> ends = new ArrayList<>();
 			for (int a = 0; a < n; a++) for (int b = 0; b < n; b++) if (exits[a][b] == 1 && a + b > 0) ends.add(new int[] {a, b});
 			ends.sort((p, q) -> dist[q[0]][q[1]] - dist[p[0]][p[1]]);
-			int count = Math.min(ends.size(), 3 + run.game.difficulty.ordinal());
+			int count = Math.min(ends.size(), 3 + run.game.difficulty.level);
 			for (int i = 0; i < count; i++) {
 				int[] e = ends.get(i * Math.max(1, (ends.size() - 1) / count) % ends.size());
 				int px = e[0] * 2 - 10, pz = e[1] * 2 - 10;
@@ -196,7 +201,7 @@ final class PuzzleRooms {
 		@Override void tick() {
 			if (t % 100 == 1) for (Hero h : run.playing()) run.game.cmd.effect(h.name, "darkness", 8, 0);
 			if (t == 240 || t % 1200 == 1199) {
-				run.mob("husk", run.at(10, 1, 10), 60, 6, 0.23, "CustomName:\"Охотник\"");
+				run.mob("husk", run.at(10, 1, 10), 40, 5, 0.2, "CustomName:\"Охотник\"");
 				for (Hero h : run.playing()) {
 					run.game.cmd.bar(h.name, "Кто-то вошёл в лабиринт...");
 					run.game.cmd.sound(h.name, "entity.warden.nearby_close", 0.8);
@@ -232,11 +237,11 @@ final class PuzzleRooms {
 			run.set(0, 1, 0, "redstone_block");
 			for (int i = 0; i < 2; i++) bars.add(run.box(run.at(0, 1.35, 0), "redstone_block", -10.5, -0.06, -0.06, 21, 0.12, 0.12));
 			arm = run.box(run.at(0, 1.35, 0), "gold_block", -9.8, -0.06, -0.06, 19.6, 0.12, 0.12);
-			turn = (random.nextBoolean() ? 1 : -1) * (1.3 + 0.35 * run.game.difficulty.ordinal());
+			turn = (random.nextBoolean() ? 1 : -1) * (0.8 + 0.35 * run.game.difficulty.level);
 		}
 
 		private double barZ(int i) {
-			return Math.sin(t * (0.028 + 0.012 * i) + i * 2.4) * 9.5;
+			return Math.sin(t * (0.018 + 0.008 * i + 0.006 * run.game.difficulty.level) + i * 2.4) * 9.5;
 		}
 
 		@Override void use(Hero h, BlockPos pos) {
@@ -278,7 +283,7 @@ final class PuzzleRooms {
 
 	/** Блоки исчезают под ногами. */
 	static final class Falling extends Room {
-		private static final int TIME = 20 * 40;
+		private static final int TIME = 20 * 30;
 		private final Map<BlockPos, Integer> stepped = new HashMap<>();
 		private final Map<BlockPos, Integer> gone = new HashMap<>();
 
@@ -297,10 +302,10 @@ final class PuzzleRooms {
 		}
 
 		@Override void tick() {
-			int delay = 13 - 2 * run.game.difficulty.ordinal();
+			int delay = 20 - 3 * run.game.difficulty.level;
 			for (Hero h : run.playing()) {
 				if (run.local(run.game.player(h)).y < 2.1) {
-					run.fell(h, 6);
+					run.fell(h, 3);
 					continue;
 				}
 				if (t < 40 || !onGround(run, h)) continue;
@@ -330,6 +335,7 @@ final class PuzzleRooms {
 
 	/** Запомнить порядок плит. В кооперативе порядок видит только один игрок. */
 	static final class Sequence extends Room {
+		private static final int SHOW = 22;
 		private static final String[] COLORS = {"red_concrete", "orange_concrete", "yellow_concrete", "lime_concrete", "light_blue_concrete", "purple_concrete"};
 		private static final String[] NAMES = {"красная", "оранжевая", "жёлтая", "зелёная", "голубая", "фиолетовая"};
 		private final int[][] pads = {{-6, -2}, {0, -2}, {6, -2}, {-6, 5}, {0, 5}, {6, 5}};
@@ -356,7 +362,7 @@ final class PuzzleRooms {
 
 		private void next() {
 			order.clear();
-			int length = 4 + round + run.game.difficulty.ordinal();
+			int length = 3 + round + run.game.difficulty.level;
 			for (int i = 0; i < length; i++) {
 				int n = random.nextInt(pads.length);
 				if (i > 0 && n == order.get(i - 1)) n = (n + 1 + random.nextInt(pads.length - 1)) % pads.length;
@@ -368,11 +374,11 @@ final class PuzzleRooms {
 			seer = list.size() > 1 ? list.get(round % list.size()) : null;
 		}
 
-		private boolean showing() { return t < showAt + order.size() * 14; }
+		private boolean showing() { return t < showAt + order.size() * SHOW; }
 
 		@Override void tick() {
 			if (t >= showAt && showing()) {
-				int k = (t - showAt) / 14, phase = (t - showAt) % 14;
+				int k = (t - showAt) / SHOW, phase = (t - showAt) % SHOW;
 				int pad = order.get(k);
 				if (phase == 0) {
 					if (seer == null) paint(pad, "sea_lantern");
@@ -385,7 +391,7 @@ final class PuzzleRooms {
 						}
 					}
 				}
-				if (phase == 10) paint(pad, COLORS[pad]);
+				if (phase == SHOW - 5) paint(pad, COLORS[pad]);
 			}
 			if (showing()) return;
 			if (seer != null && !run.heroes.contains(seer)) next();
@@ -406,7 +412,7 @@ final class PuzzleRooms {
 				} else {
 					for (Hero each : run.playing()) {
 						run.game.cmd.title(each.name, "red", "Неверно!", "Порядок покажут ещё раз");
-						run.game.hurt(each, 4);
+						run.game.hurt(each, 3);
 					}
 					step = 0;
 					showAt = t + 40;
@@ -450,7 +456,7 @@ final class PuzzleRooms {
 			List<Integer> all = new ArrayList<>();
 			for (int i = 0; i < on.length; i++) all.add(i);
 			Collections.shuffle(all, random);
-			for (int i : all.subList(0, 4 + run.game.difficulty.ordinal())) {
+			for (int i : all.subList(0, 3 + run.game.difficulty.level)) {
 				press(i);
 				solution.add(i);
 			}
@@ -491,7 +497,7 @@ final class PuzzleRooms {
 				return;
 			}
 			// Чтобы нельзя было думать вечно.
-			if (t % 400 == 399) for (int i = 0; i < 1 + run.heroes.size(); i++) run.wave(random, run.at(random.nextInt(15) - 7, 1, 9));
+			if (t % 900 == 899) for (int i = 0; i < 1 + run.heroes.size(); i++) run.wave(random, run.at(random.nextInt(15) - 7, 1, 9));
 		}
 
 		@Override void demo(Hero h) {
@@ -532,7 +538,7 @@ final class PuzzleRooms {
 		}
 
 		@Override void tick() {
-			int every = 110 - 15 * run.game.difficulty.ordinal();
+			int every = 120 - 15 * run.game.difficulty.level;
 			if (t % every == every - 1 && water < 9) {
 				water++;
 				for (int x = -10; x <= 10; x++) for (int z = -10; z <= 10; z++) if (run.get(x, water, z).isAir()) run.set(x, water, z, "water");
@@ -635,7 +641,7 @@ final class PuzzleRooms {
 					run.game.cmd.title(h.name, "red", "Обман!", "За дверью ждали");
 					run.game.cmd.sound(h.name, "entity.evoker.prepare_summon", 1);
 				}
-				int n = 2 + run.heroes.size() + run.game.difficulty.ordinal();
+				int n = 1 + run.heroes.size() + run.game.difficulty.level;
 				for (int i = 0; i < n; i++) run.wave(random, run.at(X[chosen] + random.nextInt(3) - 1, 1, 6));
 			}
 			for (Hero h : run.playing()) run.place(h);

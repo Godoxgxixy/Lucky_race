@@ -31,7 +31,7 @@ final class Game {
 
 	static final int MAX_PLAYERS = 4;
 	private static final int CARD_TIME = 20 * 25;
-	private static final int DOWN_TIME = 20 * 45;
+	private static final int DOWN_TIME = 20 * 60;
 	private static final int FAST_FLOOR = 20 * 75;
 
 	private record Later(int at, Runnable action) {}
@@ -53,7 +53,7 @@ final class Game {
 	Saves saves;
 	Cmd cmd;
 	Mode mode = Mode.COOP;
-	Difficulty difficulty = Difficulty.HARD;
+	Difficulty difficulty = Difficulty.NORMAL;
 
 	int now() { return now; }
 	int startedAt() { return startedAt; }
@@ -165,10 +165,10 @@ final class Game {
 			"Башня испытаний: 10 этажей, боссы на 5 и 10. Вещи вернутся после забега.",
 			"/tower join, потом /tower coop (вместе) или /tower race (наперегонки).",
 			"После этажа выбери карту: нажми ПКМ с картой в руке или на строку в чате.",
-			"Кооператив: стой рядом с упавшим 5 секунд, чтобы поднять. Осколки трать в /tower shop.",
+			"Кооператив: стой рядом с упавшим 3 секунды, чтобы поднять. Осколки трать в /tower shop.",
 			"Гонка: погиб, начинаешь этаж заново через 10 секунд. Быстрый этаж даёт саботаж.",
-			"Красная метка на полу: через секунду туда ударят.",
-			"Ещё: /tower difficulty normal|hard|nightmare, top, leave, stop"}) cmd.tell(p.getScoreboardName(), "yellow", line);
+			"Красная метка на полу: через полторы секунды туда ударят.",
+			"Ещё: /tower difficulty easy|normal|hard|nightmare, top, leave, stop"}) cmd.tell(p.getScoreboardName(), "yellow", line);
 	}
 
 	void shop(ServerPlayer p) {
@@ -281,10 +281,11 @@ final class Game {
 		cmd.run("item replace entity " + n + " hotbar.0 with iron_sword[unbreakable={}]");
 		cmd.run("item replace entity " + n + " hotbar.1 with bow[unbreakable={},enchantments={\"minecraft:infinity\":1}]");
 		cmd.run("item replace entity " + n + " hotbar.2 with cooked_beef 24");
-		cmd.run("item replace entity " + n + " hotbar.3 with golden_apple 2");
+		cmd.run("item replace entity " + n + " hotbar.3 with golden_apple " + (difficulty == Difficulty.EASY ? 6 : 4));
 		cmd.run("item replace entity " + n + " inventory.0 with arrow 1");
 		cmd.run("item replace entity " + n + " weapon.offhand with shield[unbreakable={}]");
-		armor(h, "chainmail", "chainmail");
+		if (difficulty.level == 0) armor(h, "iron", "iron");
+		else armor(h, "chainmail", "chainmail");
 	}
 
 	private void armor(Hero h, String top, String bottom) {
@@ -450,7 +451,7 @@ final class Game {
 		for (Hero friend : r.playing()) {
 			if (player(friend).position().distanceTo(h.downAt) > 2.3) continue;
 			h.revive++;
-			int need = Math.max(20, 100 - 20 * saves.perk(friend.id, Perk.MEDIC));
+			int need = Math.max(20, 60 - 15 * saves.perk(friend.id, Perk.MEDIC));
 			if (h.revive % 20 == 0) cmd.bar(friend.name, "Поднимаешь " + h.name + ": " + h.revive * 100 / need + "%");
 			if (h.revive >= need) {
 				h.state = Hero.State.PLAY;
@@ -485,7 +486,7 @@ final class Game {
 			}
 			cmd.run("effect clear %s", h.name);
 			p.clearFire();
-			p.heal(p.getMaxHealth() * (0.3F + 0.4F * h.level(Upgrade.HEALER)));
+			p.heal(p.getMaxHealth() * (difficulty.rest() + 0.4F * h.level(Upgrade.HEALER)));
 			cmd.title(h.name, "green", "Этаж пройден!", "Время: " + time(now - r.floorStart));
 			cmd.sound(h.name, "ui.toast.challenge_complete", 1.2);
 			gear(h, r.doneFloors);
@@ -744,11 +745,11 @@ final class Game {
 		Run r = runOf(p.getUUID());
 		p.setHealth(p.getMaxHealth());
 		if (!h.playing() || r.stage != Run.Stage.ROOM) return false;
-		if (h.chancesUsed < h.level(Upgrade.SECOND_CHANCE)) {
+		if (h.chancesUsed < difficulty.freeChances() + h.level(Upgrade.SECOND_CHANCE)) {
 			h.chancesUsed++;
 			h.safeUntil = now + 60;
 			p.setHealth(p.getMaxHealth() / 2);
-			cmd.title(h.name, "gold", "Второй шанс!", "Больше так не делай");
+			cmd.title(h.name, "gold", "Второй шанс!", "Осталось: " + (difficulty.freeChances() + h.level(Upgrade.SECOND_CHANCE) - h.chancesUsed));
 			cmd.sound(h.name, "item.totem.use", 1);
 			return false;
 		}
@@ -778,7 +779,7 @@ final class Game {
 			return;
 		}
 		cmd.title(h.name, "red", "Ты упал", "Друг может поднять тебя");
-		for (Hero f : r.playing()) cmd.title(f.name, "red", h.name + " упал!", "Постой рядом 5 секунд");
+		for (Hero f : r.playing()) cmd.title(f.name, "red", h.name + " упал!", "Постой рядом 3 секунды");
 	}
 
 	/** Урон от ловушек с учётом сложности. */

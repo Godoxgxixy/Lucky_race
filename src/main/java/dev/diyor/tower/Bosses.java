@@ -55,7 +55,7 @@ final class Bosses {
 					run.game.cmd.sound(h.name, "entity.ender_dragon.growl", 0.8);
 				}
 			}
-			int pause = 75 - phase * 10 - run.game.difficulty.ordinal() * 6;
+			int pause = 95 - phase * 10 - run.game.difficulty.level * 6;
 			if (t % pause == 0) attack();
 		}
 
@@ -64,7 +64,7 @@ final class Bosses {
 		void underEveryone(double radius, float damage, boolean lightning) {
 			for (Hero h : run.playing()) {
 				Vec3 p = run.game.player(h).position();
-				run.plate(new Vec3(p.x, run.fy() + 1, p.z), radius, 26, damage, lightning);
+				run.plate(new Vec3(p.x, run.fy() + 1, p.z), radius, 34, damage, lightning);
 			}
 		}
 
@@ -89,7 +89,7 @@ final class Bosses {
 		}
 
 		@Override LivingEntity summon(double players) {
-			return run.mob("iron_golem", run.at(0, 1, 4), 170 * players, 8, 0.27,
+			return run.mob("iron_golem", run.at(0, 1, 4), 130 * players, 8, 0.27,
 					"{id:\"minecraft:scale\",base:1.4d},{id:\"minecraft:knockback_resistance\",base:1.0d}],CustomName:\"Страж механизмов\"");
 		}
 
@@ -108,17 +108,17 @@ final class Bosses {
 					// Дорожка меток по пути рывка.
 					for (int i = 1; i <= 4; i++) {
 						Vec3 at = body.position().add(d.scale(i / 4.0));
-						run.plate(new Vec3(at.x, run.fy() + 1, at.z), 1.3, 22, 7, false);
+						run.plate(new Vec3(at.x, run.fy() + 1, at.z), 1.3, 30, 7, false);
 					}
-					run.game.later(18, () -> { if (body.isAlive()) body.setDeltaMovement(new Vec3(flat.x, 0.35, flat.z)); });
+					run.game.later(26, () -> { if (body.isAlive()) body.setDeltaMovement(new Vec3(flat.x, 0.35, flat.z)); });
 				}
 				case 1 -> underEveryone(2.2, 6, false);
 				default -> {
 					// Крест через центр: безопасны углы.
 					for (int i = -9; i <= 9; i += 3) {
 						Vec3 a = run.at(i, 1, 0), b = run.at(0, 1, i);
-						run.plate(a, 1.5, 30, 6, false);
-						if (i != 0) run.plate(b, 1.5, 30, 6, false);
+						run.plate(a, 1.5, 38, 6, false);
+						if (i != 0) run.plate(b, 1.5, 38, 6, false);
 					}
 				}
 			}
@@ -142,7 +142,7 @@ final class Bosses {
 		}
 
 		@Override LivingEntity summon(double players) {
-			return run.mob("wither_skeleton", run.at(0, 1, 4), 230 * players, 3, 0.29,
+			return run.mob("wither_skeleton", run.at(0, 1, 4), 180 * players, 3, 0.29,
 					"{id:\"minecraft:scale\",base:1.8d},{id:\"minecraft:knockback_resistance\",base:1.0d}],CustomName:\"Хозяин башни\","
 					+ "equipment:{mainhand:{id:\"minecraft:netherite_sword\",count:1},head:{id:\"minecraft:golden_helmet\",count:1},chest:{id:\"minecraft:netherite_chestplate\",count:1}}");
 		}
@@ -162,7 +162,7 @@ final class Bosses {
 					int shift = random.nextInt(2);
 					// Полосы через одну: встань между ними.
 					for (int i = -2; i <= 2; i++) if ((i & 1) == shift) for (int k = -2; k <= 2; k++)
-						run.plate(alongX ? run.at(k * 4.2, 1, i * 4.2) : run.at(i * 4.2, 1, k * 4.2), 2.1, 34, 8, false);
+						run.plate(alongX ? run.at(k * 4.2, 1, i * 4.2) : run.at(i * 4.2, 1, k * 4.2), 2.1, 44, 7, false);
 				}
 				case 2 -> {
 					Hero h = run.anyone(random);
@@ -172,7 +172,7 @@ final class Bosses {
 					double x = Math.max(run.cx() - 8.5, Math.min(run.cx() + 9.5, behind.x)), z = Math.max(run.cz() - 8.5, Math.min(run.cz() + 9.5, behind.z));
 					run.game.soundAt(body.position(), "entity.enderman.teleport", 0.6);
 					body.teleportTo(x, run.fy() + 1, z);
-					run.plate(new Vec3(x, run.fy() + 1, z), 2.4, 20, 7, false);
+					run.plate(new Vec3(x, run.fy() + 1, z), 2.4, 30, 6, false);
 				}
 				case 3 -> {
 					if (run.mobs().size() < 7) for (int i = 0; i < count(1); i++) run.wave(random, edge());

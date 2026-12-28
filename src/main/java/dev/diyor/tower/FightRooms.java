@@ -25,7 +25,7 @@ final class FightRooms {
 		}
 
 		int count(double base) {
-			return (int) Math.round((base + run.floor * 0.35) * (0.65 + 0.35 * run.heroes.size()) * (0.8 + 0.2 * run.game.difficulty.health));
+			return (int) Math.round((base + run.floor * 0.22) * (0.65 + 0.35 * run.heroes.size()) * (0.8 + 0.2 * run.game.difficulty.health));
 		}
 
 		@Override void demo(Hero h) {
@@ -63,7 +63,7 @@ final class FightRooms {
 
 	/** Не дать врагам разбить кристалл. */
 	static final class Crystal extends Fight {
-		private static final int TIME = 20 * 60;
+		private static final int TIME = 20 * 45;
 		private double health = 100;
 		private Entity label;
 
@@ -149,7 +149,7 @@ final class FightRooms {
 		@Override void tick() {
 			if (t % 160 == 40 && !active.isEmpty()) for (int i = 0; i < count(1); i++) run.wave(random, edge());
 			for (int i = 0; i < active.size(); i++) {
-				if ((t + i * 9) % 45 != 0) continue;
+				if ((t + i * 13) % 65 != 0) continue;
 				Vec3 from = Vec3.atCenterOf(active.get(i)).add(0, 1.3, 0);
 				Hero h = run.nearest(from);
 				if (h == null) continue;
@@ -208,7 +208,7 @@ final class FightRooms {
 				if (run.mobs().isEmpty()) done = true;
 				return;
 			}
-			if (t % 70 != 0) return;
+			if (t % 90 != 0) return;
 			Hero h = run.anyone(random);
 			if (h == null) return;
 			Vec3 target = run.game.player(h).position();
@@ -216,13 +216,13 @@ final class FightRooms {
 				case 0 -> {
 					Vec3 d = target.subtract(elite.position());
 					elite.setDeltaMovement(new Vec3(d.x * 0.16, 0.55, d.z * 0.16));
-					run.plate(target, 2, 25, 6, false);
+					run.plate(target, 2, 32, 6, false);
 				}
 				case 1 -> {
 					if (run.mobs().size() < 6) for (int i = 0; i < count(1); i++) run.wave(random, edge());
 				}
 				default -> {
-					for (Hero each : run.playing()) run.plate(run.game.player(each).position(), 1.6, 26, 5, true);
+					for (Hero each : run.playing()) run.plate(run.game.player(each).position(), 1.6, 34, 5, true);
 				}
 			}
 		}
