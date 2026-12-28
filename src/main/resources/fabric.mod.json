@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "trialtower",
+  "version": "${version}",
+  "name": "Trial Tower",
+  "description": "Башня испытаний: 10 этажей, два босса, кооператив и гонка. 1-4 игрока.",
+  "authors": ["Diyor"],
+  "license": "MIT",
+  "icon": "assets/trialtower/icon.png",
+  "environment": "*",
+  "entrypoints": { "main": ["dev.diyor.tower.TowerMod"] },
+  "depends": { "fabricloader": ">=0.19.5", "minecraft": "~26.3", "java": ">=25", "fabric-api": "*" }
+}

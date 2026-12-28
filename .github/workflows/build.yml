@@ -1,0 +1,25 @@
+name: build
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - run: chmod +x gradlew && ./gradlew build --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trial-tower-mod
+          path: build/libs/
+      - name: Боты проходят башню
+        run: |
+          mkdir -p run && echo eula=true > run/eula.txt && printf 'online-mode=false\nmax-tick-time=-1\ndifficulty=normal\n' > run/server.properties
+          timeout 900 ./gradlew runServer -Pselftest > out.txt 2>&1 || true
+          grep -E 'SELFTEST|/ERROR|Exception|at dev.diyor' out.txt | grep -v 'ok   sound' | cut -c1-900 | head -200
+          tail -3 out.txt
+          grep -q 'SELFTEST DONE bad=0' out.txt

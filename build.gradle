@@ -1,0 +1,30 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+version = "${mod_version}+${minecraft_version}"
+group = maven_group
+base { archivesName = 'trial-tower' }
+
+dependencies {
+	minecraft "com.mojang:minecraft:${minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+}
+processResources {
+	def v = project.version
+	inputs.property 'version', v
+	filesMatching('fabric.mod.json') { expand 'version': v }
+}
+tasks.withType(JavaCompile).configureEach {
+	options.release = 25
+	options.encoding = 'UTF-8'
+}
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+// Автотест: сервер с ботами, запуск через ./gradlew runServer -Pselftest
+if (project.hasProperty('selftest')) {
+	loom { runs { server { vmArg '-Dtrialtower.selftest=true' } } }
+}
