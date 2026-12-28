@@ -19,7 +19,7 @@ jobs:
       - name: Боты проходят башню
         run: |
           mkdir -p run && echo eula=true > run/eula.txt && printf 'online-mode=false\nmax-tick-time=-1\ndifficulty=normal\n' > run/server.properties
-          timeout 900 ./gradlew runServer -Pselftest > out.txt 2>&1 || true
+          timeout 480 ./gradlew runServer -Pselftest > out.txt 2>&1 || true
           grep -E 'SELFTEST|/ERROR|Exception|at dev.diyor' out.txt | grep -v 'ok   sound' | cut -c1-900 | head -200
           tail -3 out.txt
           grep -q 'SELFTEST DONE bad=0' out.txt

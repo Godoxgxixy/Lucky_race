@@ -44,13 +44,38 @@ final class SelfTest {
 
 	private SelfTest() {}
 
+	private static volatile long beat = System.currentTimeMillis();
+
+	/** Если сервер завис, показывает место и завершает тест. */
+	private static void watchdog(Thread main) {
+		Thread t = new Thread(() -> {
+			while (true) {
+				try {
+					Thread.sleep(2000);
+				} catch (InterruptedException e) {
+					return;
+				}
+				if (finished || System.currentTimeMillis() - beat < 25000) continue;
+				System.out.println("SELFTEST FAIL hang, round " + round + " ticks " + ticks + " bots " + server.getPlayerList().getPlayers().size() + " active " + GAME.active());
+				for (Run r : GAME.runs()) System.out.println("SELFTEST   run " + r.stage + " floor " + r.floor + " " + r.plan().get(Math.max(0, r.floor)) + " heroes " + r.heroes.size());
+				for (StackTraceElement e : main.getStackTrace()) System.out.println("SELFTEST   at " + e);
+				Runtime.getRuntime().halt(3);
+			}
+		});
+		t.setDaemon(true);
+		t.start();
+	}
+
 	static void register() {
 		ServerLifecycleEvents.SERVER_STARTED.register(s -> {
 			server = s;
+			beat = System.currentTimeMillis();
+			watchdog(Thread.currentThread());
 			Cmd.spy = SelfTest::command;
 			s.getCommands().performPrefixedCommand(s.createCommandSourceStack(), "tick sprint 10000000");
 		});
 		ServerTickEvents.END_SERVER_TICK.register(s -> {
+			beat = System.currentTimeMillis();
 			if (finished) return;
 			try {
 				tick();
@@ -118,7 +143,10 @@ final class SelfTest {
 		if (!GAME.active()) {
 			if (was) after();
 			was = false;
-			if (wait-- > 0) return;
+			if (wait-- > 0) {
+				if (wait == 1 && round >= 0) leftovers();
+				return;
+			}
 			if (++round >= ROUNDS) done();
 			else begin();
 			return;
@@ -210,6 +238,12 @@ final class SelfTest {
 				&& inv.getItem(40).is(Items.SHIELD) && p.getY() < 180, what);
 	}
 
+	private static void leftovers() {
+		Map<String, Integer> left = new TreeMap<>();
+		for (var e : server.overworld().getAllEntities()) if (!(e instanceof ServerPlayer) && e.getY() > 170) left.merge(e.getType().toString(), 1, Integer::sum);
+		check(left.isEmpty(), "no leftovers " + left);
+	}
+
 	private static void after() {
 		count("runs");
 		for (ServerPlayer p : BOTS) {
@@ -219,9 +253,6 @@ final class SelfTest {
 		}
 		BlockPos at = BOTS.get(0).blockPosition();
 		check(new Tower(server.overworld(), at.getX(), at.getZ(), 4).isFree(), "sky clean");
-		int left = 0;
-		for (var e : server.overworld().getAllEntities()) if (!(e instanceof ServerPlayer) && e.getY() > 170) left++;
-		check(left == 0, "no leftovers " + left);
-		wait = 30;
+		wait = 50;
 	}
 }
