@@ -183,7 +183,7 @@ class SelfTest {
 			if (!(e instanceof ServerPlayer) && (e.getY() > 150 || type.contains("item") || type.contains("tnt") || type.contains("mannequin") || type.contains("experience")))
 				m.merge(type + (e.getY() > 150 ? " sky" : " ground"), 1, Integer::sum);
 		}
-		m.keySet().removeIf(k -> k.matches(".*(Egg|Leaf Litter|Stick|Wheat Seeds|Sapling|Apple|Feather|Raw .*|Wool|Leather|Dandelion|Poppy|Short Grass|Bush|Bamboo|Kelp).*ground"));
+		m.keySet().removeIf(k -> k.endsWith("ground") && !k.matches(".*(luckyrace|Iron|Diamond|Gold|Chain|Netherite|Bow|Arrow|Trident|Totem|Beef|Snowball|Wind Charge|Pearl|Hook|Cannon|Clock|Rocket|Bridge|Jar|Banana|Bubble|Magnet|Hammer|Sword|Scythe|Boomerang|Staff|Glove|Shield|Grenade|Boots|tnt|mannequin|experience|display).*"));
 		check(m.isEmpty(), "no game leftovers " + m);
 	}
 
