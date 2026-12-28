@@ -20,6 +20,7 @@ jobs:
         run: |
           mkdir -p run && echo eula=true > run/eula.txt && printf 'online-mode=false\nmax-tick-time=-1\ndifficulty=normal\n' > run/server.properties
           timeout 480 ./gradlew runServer -Pselftest > out.txt 2>&1 || true
-          grep -E 'SELFTEST|/ERROR|Exception|at dev.diyor' out.txt | grep -v 'ok   sound' | cut -c1-900 | head -200
+          grep -E 'SELFTEST|/ERROR|Exception|at dev.diyor|Failed to|rror' out.txt | grep -v 'ok   sound' | cut -c1-900 | awk '{k=$0; sub(/^[^ ]* /,"",k); gsub(/[0-9]+/,"#",k)} s[k]++ < 3' | head -200
           tail -3 out.txt
+          ! grep -q 'Failed to decode' out.txt
           grep -q 'SELFTEST DONE bad=0' out.txt

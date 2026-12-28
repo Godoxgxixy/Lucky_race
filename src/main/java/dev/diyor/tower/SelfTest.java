@@ -33,6 +33,7 @@ final class SelfTest {
 	private static final Set<String> SEEN = new TreeSet<>();
 	private static final Map<String, Integer> STATS = new TreeMap<>();
 	private static final List<ServerPlayer> BOTS = new ArrayList<>();
+	private static final List<EmbeddedChannel> CHANNELS = new ArrayList<>();
 	private static final Set<Room> PATHS = new HashSet<>();
 	private static MinecraftServer server;
 	private static int bad;
@@ -46,6 +47,14 @@ final class SelfTest {
 
 	private static volatile long beat = System.currentTimeMillis();
 
+	private static int beats;
+
+	private static String state() {
+		StringBuilder b = new StringBuilder();
+		for (Run r : List.copyOf(GAME.runs())) b.append(r.stage).append(' ').append(r.floor + 1).append(' ').append(r.room == null ? "" : r.room.goal()).append(" t=").append(r.room == null ? 0 : r.room.t).append(" mobs=").append(r.mobs().size()).append("; ");
+		return b.toString();
+	}
+
 	/** Если сервер завис, показывает место и завершает тест. */
 	private static void watchdog(Thread main) {
 		Thread t = new Thread(() -> {
@@ -55,6 +64,7 @@ final class SelfTest {
 				} catch (InterruptedException e) {
 					return;
 				}
+				if (++beats % 10 == 0) System.out.println("SELFTEST progress round " + round + " ticks " + ticks + " mode " + GAME.mode + " " + state());
 				if (finished || System.currentTimeMillis() - beat < 25000) continue;
 				System.out.println("SELFTEST FAIL hang, round " + round + " ticks " + ticks + " bots " + server.getPlayerList().getPlayers().size() + " active " + GAME.active());
 				for (Run r : GAME.runs()) System.out.println("SELFTEST   run " + r.stage + " floor " + r.floor + " " + r.plan().get(Math.max(0, r.floor)) + " heroes " + r.heroes.size());
@@ -76,6 +86,7 @@ final class SelfTest {
 		});
 		ServerTickEvents.END_SERVER_TICK.register(s -> {
 			beat = System.currentTimeMillis();
+			for (EmbeddedChannel c : CHANNELS) c.releaseOutbound();
 			if (finished) return;
 			try {
 				tick();
@@ -112,7 +123,7 @@ final class SelfTest {
 		GameProfile profile = new GameProfile(UUID.nameUUIDFromBytes(name.getBytes()), name);
 		ServerPlayer p = new ServerPlayer(server, server.overworld(), profile, ClientInformation.createDefault());
 		Connection c = new Connection(PacketFlow.SERVERBOUND);
-		new EmbeddedChannel(c);
+		CHANNELS.add(new EmbeddedChannel(c));
 		server.getPlayerList().placeNewPlayer(c, p, CommonListenerCookie.createInitial(profile, false));
 		return p;
 	}
@@ -120,6 +131,7 @@ final class SelfTest {
 	private static void begin() {
 		for (ServerPlayer p : List.copyOf(server.getPlayerList().getPlayers())) server.getPlayerList().remove(p);
 		BOTS.clear();
+		CHANNELS.clear();
 		int count = round == 0 ? 1 : 2 + round % 3;
 		for (int i = 0; i < count; i++) {
 			ServerPlayer p = bot("Bot" + round + "x" + i);

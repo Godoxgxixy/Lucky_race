@@ -329,7 +329,7 @@ final class Run {
 
 	Entity box(Vec3 at, String block, double x, double y, double z, double sx, double sy, double sz) {
 		return prop(game.spawn("block_display", at, String.format(java.util.Locale.ROOT,
-				"block_state:{Name:\"minecraft:%s\"},teleport_duration:1,brightness:{sky:15,block:15},transformation:{left_rotation:[0f,0f,0f,1f],"
+				"block_state:\"minecraft:%s\",teleport_duration:1,brightness:{sky:15,block:15},transformation:{left_rotation:[0f,0f,0f,1f],"
 				+ "right_rotation:[0f,0f,0f,1f],translation:[%.3ff,%.3ff,%.3ff],scale:[%.3ff,%.3ff,%.3ff]}", block, x, y, z, sx, sy, sz)));
 	}
 
@@ -340,7 +340,7 @@ final class Run {
 	/** Предупреждение на полу, а через delay тиков удар по квадрату. */
 	void plate(Vec3 at, double radius, int delay, float damage, boolean lightning) {
 		Entity body = game.spawn("block_display", at.add(0, 0.03, 0), String.format(java.util.Locale.ROOT,
-				"block_state:{Name:\"minecraft:red_stained_glass\"},brightness:{sky:15,block:15},transformation:{left_rotation:[0f,0f,0f,1f],"
+				"block_state:\"minecraft:red_stained_glass\",brightness:{sky:15,block:15},transformation:{left_rotation:[0f,0f,0f,1f],"
 				+ "right_rotation:[0f,0f,0f,1f],translation:[%.3ff,0f,%.3ff],scale:[%.3ff,0.06f,%.3ff]}", -radius, -radius, radius * 2, radius * 2));
 		plates.add(new Plate(body, at, radius, game.now() + delay, damage, lightning));
 	}
