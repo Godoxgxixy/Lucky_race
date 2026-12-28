@@ -79,8 +79,8 @@ final class FightRooms {
 		}
 
 		@Override void tick() {
-			if (t % 140 == 30 && t < TIME - 100) {
-				int n = count(2.2);
+			if (t % 200 == 30 && t < TIME - 100) {
+				int n = Math.max(2, count(2.0) - run.floor / 4);
 				for (int i = 0; i < n; i++) run.wave(random, edge());
 			}
 			Vec3 c = run.at(0, 1, 0);
@@ -93,7 +93,7 @@ final class FightRooms {
 					mob.getNavigation().moveTo(c.x, c.y, c.z, 1.0);
 				}
 				if (t % 20 == 0 && m.position().distanceTo(c) < 3.4) {
-					health -= 1.6 * run.game.difficulty.damage;
+					health -= 0.8 * run.game.difficulty.damage;
 					if (t % 40 == 0) run.game.soundAt(c, "block.amethyst_block.hit", 0.7);
 				}
 			}
