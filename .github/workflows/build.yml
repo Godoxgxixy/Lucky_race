@@ -17,4 +17,5 @@ jobs:
           timeout 420 ./gradlew runServer > out.txt 2>&1 || true
           grep -E 'SELFTEST|ERROR|Exception|at dev.diyor' out.txt | grep -vE 'ok   (sound|spawn|checkpoint)' | cut -c1-600 | awk '{k=$0; sub(/^[^ ]* /,"",k)} !s[k]++' | head -150
           grep 'SELFTEST ok' out.txt | wc -l; tail -5 out.txt
+          echo DECODE; grep -c 'Failed to' out.txt; grep 'Failed to' out.txt | cut -c1-250 | sort | uniq -c | head -20
           grep -q 'SELFTEST DONE bad=0' out.txt
