@@ -9,6 +9,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Пакости из блоков удачи. */
 final class Pranks {
+	static final int COUNT = 15;
 	private final Game game;
 	private final Random random;
 
@@ -18,9 +19,21 @@ final class Pranks {
 	}
 
 	void random(Racer r) {
+		Racer rival = r.magnet ? game.rival(r) : null;
+		if (rival != null) {
+			r.magnet = false;
+			game.cmd.tell(r.name, "light_purple", "Магнит сработал: пакость досталась " + rival.name + "!");
+			game.cmd.tell(rival.name, "light_purple", r.name + " отправил тебе свою пакость!");
+			play(rival, random.nextInt(COUNT));
+		} else {
+			play(r, random.nextInt(COUNT));
+		}
+	}
+
+	void play(Racer r, int number) {
 		ServerPlayer p = game.player(r);
 		if (p == null) return;
-		String text = switch (random.nextInt(8)) {
+		String text = switch (number) {
 			case 0 -> anvils(r);
 			case 1 -> zombies(r);
 			case 2 -> cage(p);
@@ -28,10 +41,18 @@ final class Pranks {
 			case 4 -> launch(p);
 			case 5 -> shuffle(p);
 			case 6 -> darkness(r);
-			default -> tiny(r);
+			case 7 -> tiny(r);
+			case 8 -> chicken(r);
+			case 9 -> tnt(r);
+			case 10 -> lightning(r);
+			case 11 -> ground(p, "blue_ice", "Ой, скользко!");
+			case 12 -> ground(p, "honey_block", "Липкий мёд");
+			case 13 -> swap(r);
+			default -> villagers(r);
 		};
 		game.cmd.title(r.name, "red", "Пакость!", text);
 		game.cmd.sound(r.name, "entity.witch.celebrate", 1);
+		game.progress(r, Task.UNLUCKY);
 	}
 
 	private String anvils(Racer r) {
@@ -89,5 +110,57 @@ final class Pranks {
 		game.cmd.run("attribute %s minecraft:scale modifier add luckyrace:tiny -0.6 add_multiplied_base", r.name);
 		game.later(200, () -> game.cmd.run("attribute %s minecraft:scale modifier remove luckyrace:tiny", r.name));
 		return "Ты стал крошечным";
+	}
+
+	private String chicken(Racer r) {
+		game.cmd.run("execute at " + r.name + " run summon chicken ~ ~ ~1 {CustomName:\"Злая курица\",IsChickenJockey:1b,"
+				+ "Passengers:[{id:\"minecraft:zombie\",IsBaby:1b,Health:6f,PersistenceRequired:1b}]}");
+		return "Злая курица с наездником";
+	}
+
+	private String tnt(Racer r) {
+		ServerPlayer p = game.player(r);
+		Vec3 at = p.position();
+		var tnt = game.spawn("tnt", at, "fuse:200s");
+		game.later(45, () -> {
+			if (tnt == null || tnt.isRemoved()) return;
+			Vec3 boom = tnt.position();
+			tnt.discard();
+			game.powers.blast(boom, null, 4, 5, 1.0);
+		});
+		return "Беги от динамита!";
+	}
+
+	private String lightning(Racer r) {
+		Vec3 at = game.player(r).position();
+		game.cmd.sound(r.name, "entity.lightning_bolt.thunder", 1.5);
+		game.later(25, () -> game.powers.strike(at, null, 4));
+		return "Отойди, сейчас ударит молния!";
+	}
+
+	private String ground(ServerPlayer p, String block, String text) {
+		game.replaceFloor(p.blockPosition().getX(), p.blockPosition().getZ(), 3, block, 160);
+		return text;
+	}
+
+	private String swap(Racer r) {
+		Racer rival = game.rival(r);
+		if (rival == null) return launch(game.player(r));
+		game.swap(r, rival);
+		game.cmd.tell(rival.name, "yellow", "Ты поменялся местами с " + r.name);
+		return "Ты теперь на месте " + rival.name;
+	}
+
+	private String villagers(Racer r) {
+		for (int i = 0; i < 4; i++) {
+			Vec3 at = game.player(r).position().add(random.nextDouble() * 2 - 1, 0, random.nextDouble() * 2 - 1);
+			var villager = game.spawn("villager", at, "Age:" + (i % 2 == 0 ? "-24000" : "0"));
+			game.later(160, () -> { if (villager != null) villager.discard(); });
+		}
+		for (int i = 0; i < 8; i++) {
+			double pitch = 0.7 + random.nextDouble();
+			game.later(i * 18, () -> game.cmd.sound(r.name, "entity.villager.no", pitch));
+		}
+		return "Жители очень недовольны";
 	}
 }

@@ -2,6 +2,7 @@ package dev.diyor.luckyrace;
 
 import java.util.ArrayDeque;
 import java.util.UUID;
+import net.minecraft.world.phys.Vec3;
 
 /** Состояние одного участника. */
 class Racer {
@@ -9,15 +10,26 @@ class Racer {
 
 	final UUID id;
 	final String name;
-	final int lane;
+	/** Дорожка, пройденные стены и сторона развилки меняются вместе, когда игроков меняют местами. */
+	int lane;
 	int passed;
+	int side;
 	int place;
+	int falls;
 	boolean alive = true;
 	boolean hasWeapon;
 	boolean hasArmor;
 	boolean hasGadget;
+	boolean magnet;
 	int slamAt = -1;
 	int nextMelee;
+	int boostAt;
+	int mirrorUntil;
+	int cloudUntil;
+	Vec3 ground;
+	Task task;
+	int taskCount;
+	boolean taskDone;
 	final ArrayDeque<Moment> history = new ArrayDeque<>();
 
 	Racer(UUID id, String name, int lane) {

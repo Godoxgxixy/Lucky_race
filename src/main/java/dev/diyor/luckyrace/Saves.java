@@ -91,6 +91,8 @@ final class Saves {
 		cmd.run("attribute %s minecraft:safe_fall_distance modifier remove luckyrace:fall", name);
 		cmd.run("attribute %s minecraft:max_health modifier remove luckyrace:winner", name);
 		cmd.run("attribute %s minecraft:scale modifier remove luckyrace:tiny", name);
+		cmd.run("attribute %s minecraft:gravity modifier remove luckyrace:moon", name);
+		cmd.run("attribute %s minecraft:max_health modifier remove luckyrace:task", name);
 	}
 
 	/** Запоминаем место арены, чтобы убрать её после вылета сервера. */
