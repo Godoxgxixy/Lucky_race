@@ -79,11 +79,12 @@ final class FightRooms {
 		}
 
 		@Override void tick() {
-			if (t % 200 == 30 && t < TIME - 100) {
+			if (t % 200 == 30 && t < TIME - 100 && run.mobs().size() < 12) {
 				int n = Math.max(2, count(2.0) - run.floor / 4);
 				for (int i = 0; i < n; i++) run.wave(random, edge());
 			}
 			Vec3 c = run.at(0, 1, 0);
+			int attackers = 0;
 			for (LivingEntity m : run.mobs()) {
 				if (!(m instanceof Mob mob)) continue;
 				Hero near = run.nearest(m.position());
@@ -92,7 +93,7 @@ final class FightRooms {
 					mob.setTarget(null);
 					mob.getNavigation().moveTo(c.x, c.y, c.z, 1.0);
 				}
-				if (t % 20 == 0 && m.position().distanceTo(c) < 3.4) {
+				if (t % 20 == 0 && m.position().distanceTo(c) < 3.4 && attackers++ < 4) {
 					health -= 0.8 * run.game.difficulty.damage;
 					if (t % 40 == 0) run.game.soundAt(c, "block.amethyst_block.hit", 0.7);
 				}
@@ -101,11 +102,11 @@ final class FightRooms {
 				for (LivingEntity m : List.copyOf(run.mobs())) m.discard();
 				run.game.boom(c);
 				for (Hero h : run.playing()) {
-					run.game.cmd.title(h.name, "red", "Кристалл разбит!", "Придётся начать сначала");
+					run.game.cmd.title(h.name, "red", "Кристалл разбит!", "Половина прогресса сохранилась");
 					run.game.hurt(h, 8);
 				}
 				health = 100;
-				t = 0;
+				t = t / 400 * 200;
 			} else if (t >= TIME) {
 				done = true;
 			}
