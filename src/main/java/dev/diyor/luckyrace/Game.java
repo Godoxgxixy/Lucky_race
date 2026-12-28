@@ -773,7 +773,7 @@ final class Game {
 				for (int i = 0; i < 16; i++) later(i * 12, () -> {
 					if (phase != Phase.RACE) return;
 					for (Racer r : running) if (r.place == 0)
-						cmd.run("execute at %s run summon falling_block ~%d ~14 ~%d {BlockState:{Name:\"minecraft:magma_block\"},Time:1,"
+						cmd.run("execute at %s run summon falling_block ~%d ~14 ~%d {BlockState:\"minecraft:magma_block\",Time:1,"
 								+ "HurtEntities:1b,FallHurtAmount:0.5f,FallHurtMax:4,DropItem:0b,CancelDrop:1b}", r.name, random.nextInt(5) - 2, random.nextInt(8) - 1);
 				});
 			}

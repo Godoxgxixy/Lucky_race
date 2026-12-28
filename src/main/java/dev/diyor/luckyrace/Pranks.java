@@ -58,7 +58,7 @@ final class Pranks {
 	private String anvils(Racer r) {
 		for (String offset : new String[] {"~ ~7 ~", "~1 ~9 ~", "~-1 ~11 ~", "~ ~13 ~1"})
 			game.cmd.run("execute at " + r.name + " run summon falling_block " + offset
-					+ " {BlockState:{Name:\"minecraft:anvil\"},Time:1,HurtEntities:1b,FallHurtAmount:1.0f,FallHurtMax:4,DropItem:0b,CancelDrop:1b}");
+					+ " {BlockState:\"minecraft:anvil\",Time:1,HurtEntities:1b,FallHurtAmount:1.0f,FallHurtMax:4,DropItem:0b,CancelDrop:1b}");
 		return "Берегись, наковальни!";
 	}
 
